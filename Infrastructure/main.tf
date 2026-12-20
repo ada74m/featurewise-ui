@@ -28,7 +28,8 @@ locals {
   # Type declarations are for other TypeScript, not the browser.
   files = [for file in fileset(local.dist, "**") : file if !endswith(file, ".d.ts")]
 
-  config = {
+  # Every visitor's one persona goes in only where the environment names one.
+  config = merge({
     default = var.default_address
     title   = var.title
     services = {
@@ -43,7 +44,7 @@ locals {
     }
     personas = var.personas
     demos    = var.demos
-  }
+  }, var.persona == null ? {} : { persona = var.persona })
 }
 
 resource "aws_s3_bucket" "shell" {

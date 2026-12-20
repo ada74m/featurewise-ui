@@ -25,6 +25,11 @@ describe("services.json", () => {
     expect(read.personas).toEqual([{ id: "ann", groups: ["editor"] }]);
   });
 
+  it("needs the persona every visitor is to be one of the personas", () => {
+    expect(readConfig({ default: "/", services: {}, personas: [{ id: "visitor" }], persona: "visitor" }).persona).toBe("visitor");
+    expect(() => readConfig({ default: "/", services: {}, personas: [{ id: "visitor" }], persona: "nobody" })).toThrow();
+  });
+
   it("needs an id for each persona", () => {
     expect(() => readConfig({ default: "/", services: {}, personas: [{ label: "Nobody" }] })).toThrow();
   });

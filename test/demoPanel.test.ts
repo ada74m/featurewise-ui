@@ -100,6 +100,11 @@ describe("the demo panel", () => {
     expect(auth.current()?.username).toBe("clerk");
   });
 
+  it("offers no switch between personas where every visitor is one persona", () => {
+    renderDemoPanel(panel, demos, devAuth(personas), lostProperty, link => resets.push(link), undefined, localStorage, false);
+    expect(switches()).toEqual([]);
+  });
+
   it("starts the demo again, for someone signed in", () => {
     render();
     expect(panel.querySelector(".fw-demo-reset")).toBeNull();

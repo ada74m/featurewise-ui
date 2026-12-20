@@ -75,6 +75,10 @@ export interface ShellConfig {
   demos?: DemoConfig[];
   // Present where people sign in for real, as on AWS.
   signIn?: SignInConfig;
+  // Who every visitor is, where a site offers no choice: one of the personas, whom the shell signs in as
+  // whenever nobody is, with no switch between personas in the demo panel, and no pill unless it has a
+  // services page to open.
+  persona?: string;
 }
 
 // The shell's own pages live under this prefix, so no service id may start with it.
@@ -108,6 +112,9 @@ export function readConfig(json: unknown): ShellConfig {
   const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
   if (repeated !== undefined)
     throw new Error(`there's more than one persona called ${repeated}`);
+
+  if (config.persona !== undefined && !ids.includes(config.persona))
+    throw new Error(`every visitor is to be ${config.persona}, but there's no persona called that`);
 
   const signIn = config.signIn;
   if (signIn && [signIn.authorizeUrl, signIn.tokenUrl, signIn.logoutUrl, signIn.clientId].some(v => typeof v !== "string"))

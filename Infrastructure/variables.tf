@@ -74,3 +74,9 @@ variable "frame_ancestors" {
     error_message = "A frame ancestor is an https origin, such as https://featurewise.dev, with no path."
   }
 }
+
+variable "persona" {
+  description = "Who every visitor is, where the site offers no choice, such as a demo with one persona: the id of one of the personas. The shell signs visitors in as them, shows no switch between personas, and no pill unless it has a services page to open. Without one, visitors choose."
+  type        = string
+  default     = null
+}

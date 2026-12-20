@@ -32,11 +32,16 @@ export interface ShellOptions {
   importModule?: (url: string) => Promise<{ default: ServiceModule }>;
   fetcher?: typeof fetch;
   window?: Window;
+  // Where the shell notes, for the browser session, that it has tried signing in as the fixed persona.
+  sessionStorage?: Storage;
 }
 
 // The shell: it loads each service's module, invokes every link through the service's UI backend, and
 // shows the result with the module's handler, or generically if the module has none. Modules never
 // invoke anything.
+// Noted while the shell signs in as the persona every visitor is, so it tries only once a browser session.
+const fixedPersonaTried = "fw-fixed-persona-tried";
+
 export class Shell {
   private readonly modules = new Map<string, Promise<ServiceModule>>();
   // The modules imported so far, for what has to be answered at once.
@@ -46,10 +51,12 @@ export class Shell {
   private readonly page: Frame;
   private readonly window: Window;
   private readonly customisations: Customisations;
+  private readonly sessionStorage: Storage;
 
   constructor(private readonly options: ShellOptions) {
     this.page = { element: options.main, page: true };
     this.window = options.window ?? window;
+    this.sessionStorage = options.sessionStorage ?? sessionStorage;
     // A service that can't be shown plain is always dressed, whatever the browser remembers.
     const stored = options.customisations ?? storedCustomisations();
     this.customisations = {
@@ -104,6 +111,22 @@ export class Shell {
     }
 
     const place = placeOf(pathname, search);
+
+    // Where every visitor is one persona, anyone not signed in as them becomes them first, except while
+    // finishing a sign-in. It's tried once a browser session, so a sign-in that fails doesn't send the
+    // browser round in circles; the page then loads as it would for anyone not signed in.
+    const fixed = this.options.config.persona;
+    const signingIn = place.kind === "shell" && place.page === "callback";
+    if (fixed !== undefined && !signingIn) {
+      if (this.options.auth.current()?.username === fixed)
+        this.sessionStorage.removeItem(fixedPersonaTried);
+      else if (this.sessionStorage.getItem(fixedPersonaTried) === null) {
+        this.sessionStorage.setItem(fixedPersonaTried, fixed);
+        this.options.auth.signInAs(this.options.auth.personas().find(p => p.id === fixed)!, `${pathname}${search}`);
+        return;
+      }
+    }
+
     this.options.onPlace?.(place);
 
     if (place.kind === "default") {
