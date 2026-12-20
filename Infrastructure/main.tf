@@ -32,6 +32,7 @@ locals {
   config = merge({
     default = var.default_address
     title   = var.title
+    site    = var.site
     services = {
       for id, service in var.services : id => { module = "/modules/${id}/index.js", bff = "/api/${id}", plain = service.plain }
     }

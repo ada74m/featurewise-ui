@@ -2,7 +2,7 @@ import { pathOf, type Place } from "./address.js";
 import type { DemoConfig, ShellConfig } from "./config.js";
 
 // Where services.json lists demos, the shell is their site: a bar across the top with the site's title,
-// which leads home, and a link to each demo; a home page at "/" listing them; and each demo's text in a
+// which leads home, a link to each demo, and at its end a link to the main site, where there is one; a home page at "/" listing them; and each demo's text in a
 // sidebar beside its pages (src/demoPanel.ts). A demo's link leads to its service's own path, which its
 // module takes to its first page.
 
@@ -28,6 +28,14 @@ export function renderDemoBar(bar: HTMLElement, config: ShellConfig, place: Plac
     nav.append(link);
   }
   bar.replaceChildren(home, nav);
+
+  if (config.site) {
+    const site = document.createElement("a");
+    site.className = "fw-bar-site";
+    site.href = config.site.url;
+    site.textContent = config.site.label;
+    bar.append(site);
+  }
 }
 
 // The home page: each demo, with its topic and what it's about.
