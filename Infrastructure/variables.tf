@@ -74,3 +74,9 @@ variable "frame_ancestors" {
     error_message = "A frame ancestor is an https origin, such as https://featurewise.dev, with no path."
   }
 }
+
+variable "logo" {
+  description = "The path of an SVG to show in place of the Featurewise logo, in the bar across the top and the browser tab, such as a demo site's own mark. Without one, the shell shows the Featurewise logo."
+  type        = string
+  default     = null
+}

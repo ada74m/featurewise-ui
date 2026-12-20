@@ -86,6 +86,8 @@ A persona with a `demo` belongs to that demo, and no persona id may appear twice
 
 An environment may name the `frame_ancestors`, the origins whose pages may show the shell in a frame, such as `["https://featurewise.dev"]`. The shell's pages carry them as `Content-Security-Policy: frame-ancestors`. With none, they say `frame-ancestors 'none'`, and no page may frame the shell.
 
+An environment may give it a `logo`, the path of an SVG, which replaces the Featurewise logo at `/logo.svg`: the bar across the top of a demo site and the browser tab show it, so a site of demos that aren't Featurewise's can carry its own mark.
+
 An environment may also give it a `domain`: a host name, such as `demos.featurewise.dev`, and an ACM certificate for it in us-east-1. The distribution then answers to that name, and the outputs use it. The environment owns the DNS, so it validates the certificate and makes the alias records itself.
 
 Its outputs are the shell's `url`, the `callback_url` the identity provider's client must allow, and the `bucket` services upload their modules to; `url` and `callback_url` use the shell's domain if it has one. And the distribution's `distribution_domain_name` and `hosted_zone_id`, which an alias record names.
