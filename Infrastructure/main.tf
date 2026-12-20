@@ -29,7 +29,8 @@ locals {
   # shell's.
   files = [for file in fileset(local.dist, "**") : file if !endswith(file, ".d.ts") && !(var.logo != null && file == "logo.svg")]
 
-  config = {
+  # Every visitor's one persona goes in only where the environment names one.
+  config = merge({
     default = var.default_address
     title   = var.title
     site    = var.site
@@ -45,7 +46,7 @@ locals {
     }
     personas = var.personas
     demos    = var.demos
-  }
+  }, var.persona == null ? {} : { persona = var.persona })
 }
 
 resource "aws_s3_bucket" "shell" {

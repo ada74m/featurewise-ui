@@ -1,6 +1,6 @@
 import { devAuth } from "./auth.js";
 import { oidcAuth } from "./oidc.js";
-import { loadConfig } from "./config.js";
+import { canShowPlain, loadConfig } from "./config.js";
 import { fitFrame, isFramed } from "./frame.js";
 import { definePill, type Pill } from "./pill.js";
 import { renderDemoPanel } from "./demoPanel.js";
@@ -29,10 +29,13 @@ async function main(): Promise<void> {
   const personas = config.personas ?? [];
   const auth = config.signIn ? oidcAuth(config.signIn, personas) : devAuth(personas);
   const framed = isFramed(window);
+  // Where every visitor is one persona, the pill has nobody to switch to, so it's shown only for its cog.
+  const anyCanShowPlain = Object.keys(config.services).some(service => canShowPlain(config, service));
+  const wantsPill = config.persona === undefined || anyCanShowPlain;
   let pill: Pill | undefined;
   if (framed)
     fitFrame(window);
-  else {
+  else if (wantsPill) {
     definePill();
     pill = document.createElement("featurewise-pill") as Pill;
     document.body.append(pill);
@@ -61,7 +64,8 @@ async function main(): Promise<void> {
       const service = place.kind === "service" ? place.service : undefined;
       const view = service === undefined || !shell.canShowPlain(service) ? undefined
         : { dressed: shell.rendersModule(service), choose: (dressed: boolean) => void shell.setRendering(service, dressed) };
-      renderDemoPanel(panel, demos, auth, place, link => void shell.runAndReload(link, "Started again from the beginning."), view);
+      renderDemoPanel(panel, demos, auth, place, link => void shell.runAndReload(link, "Started again from the beginning."), view,
+        localStorage, config.persona === undefined);
       if (demos.length)
         renderDemoBar(bar, config, place);
       pill?.showingService(place.kind === "service" ? place.service : undefined);

@@ -3,7 +3,7 @@ import type { ServiceModule, ShellResponse } from "../src/contract.js";
 import { devAuth } from "../src/auth.js";
 import { storedCustomisations } from "../src/customisation.js";
 import { Shell, type ShellOptions } from "../src/shell.js";
-import { config, fetcher, module, signedIn, things } from "./fakes.js";
+import { config, fetcher, module, signedIn, signedOut, things } from "./fakes.js";
 
 describe("the shell", () => {
   let main: HTMLElement;
@@ -354,6 +354,32 @@ describe("the shell", () => {
     expect(main.querySelector("input[name=sample-render]")).toBeNull();
     expect(main.querySelector("td:nth-child(3)")!.textContent).toBe("Always");
     localStorage.clear();
+  });
+
+  it("signs in as the persona every visitor is, once a browser session, and then loads the page", async () => {
+    sessionStorage.clear();
+    const visitor = { id: "visitor" };
+    let current: string | null = null;
+    const becoming: string[] = [];
+    const auth = { ...signedOut(), current: () => (current ? { username: current, token: "t" } : null), personas: () => [visitor],
+      signInAs: (persona: { id: string }, returnTo?: string) => { becoming.push(`${persona.id} ${returnTo}`); } };
+    const fixed = { ...config, personas: [visitor], persona: "visitor" };
+    history.replaceState(null, "", "/sample/things");
+
+    const { fetch, calls } = fetcher({ body: thingsResult }, { body: thingsResult });
+    await shell(module(), fetch, { config: fixed, auth }).start();
+    expect(becoming).toEqual(["visitor /sample/things"]);
+    expect(calls).toHaveLength(0);
+
+    // A sign-in that didn't take isn't tried again: the page loads as it would for anyone.
+    await shell(module(), fetch, { config: fixed, auth }).load();
+    expect(becoming).toHaveLength(1);
+    expect(calls).toHaveLength(1);
+
+    current = "visitor";
+    await shell(module(), fetch, { config: fixed, auth }).load();
+    expect(sessionStorage.getItem("fw-fixed-persona-tried")).toBeNull();
+    sessionStorage.clear();
   });
 
   it("says so when ?view= names no view, and loads the page anyway", async () => {

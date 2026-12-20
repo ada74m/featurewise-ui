@@ -4,7 +4,7 @@ import { labelOf, type DemoConfig, type Persona } from "./config.js";
 import type { Link } from "./contract.js";
 
 // Beside a demo's pages: what the demo is, the story its data tells so far, what to try, who the visitor
-// is with a button for each of the demo's other personas, whether its pages are shown plain or dressed,
+// is with a button for each of the demo's other personas (unless every visitor is one persona), whether its pages are shown plain or dressed,
 // and a button that starts the demo again. A
 // persona named in the text to try is a button too. Each demo is a service of its own, so the demo is
 // the service whose page it is, such as lost-property on /lost-property/unclaimed-items, whatever the
@@ -17,7 +17,8 @@ export function renderDemoPanel(
   place: Place,
   reset: (link: Link) => void,
   view?: View,
-  storage: Storage = localStorage
+  storage: Storage = localStorage,
+  offerPersonas = true
 ): void {
   const id = place.kind === "service" ? place.service : undefined;
   const personas = id ? auth.personas().filter(persona => persona.demo === id) : [];
@@ -90,7 +91,7 @@ export function renderDemoPanel(
   // The controls come before the text, so they're in reach however long the text is: who the visitor
   // is, and whether the pages are plain (the shell's generic renderer) or dressed (the module's).
   const controls = make("div", "fw-demo-controls");
-  if (personas.length)
+  if (personas.length && offerPersonas)
     controls.append(choice("fw-demo-as", "As", personas.map(persona =>
       ({ label: labelOf(persona), chosen: persona === current, choose: () => auth.signInAs(persona) }))));
   if (view)
