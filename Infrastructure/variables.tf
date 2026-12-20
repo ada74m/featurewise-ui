@@ -4,9 +4,10 @@ variable "name_prefix" {
 }
 
 variable "services" {
-  description = "The services the shell hosts, by id, each with its UI backend's URL, such as an API Gateway stage's invoke URL. The shell reaches each at /api/<id>/, and loads its module from /modules/<id>/index.js, which the service uploads to the shell's bucket."
+  description = "The services the shell hosts, by id, each with its UI backend's URL, such as an API Gateway stage's invoke URL, and plain = false to show it only as its module renders it. The shell reaches each at /api/<id>/, and loads its module from /modules/<id>/index.js, which the service uploads to the shell's bucket."
   type = map(object({
     bff_url = string
+    plain   = optional(bool, true)
   }))
 
   validation {

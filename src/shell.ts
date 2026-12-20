@@ -1,7 +1,7 @@
 import { defaultAddressOf, linkOfDefaultAddress, pathOf, placeOf, shellPath, type Place } from "./address.js";
 import type { Auth } from "./auth.js";
 import { invoke, isProblem, type Problem } from "./bff.js";
-import type { ShellConfig } from "./config.js";
+import { canShowPlain, type ShellConfig } from "./config.js";
 import { featureOf, type Host, type Link, type ServiceModule, type ShellResponse } from "./contract.js";
 import { storedCustomisations, type Customisations } from "./customisation.js";
 import { renderDemoHome } from "./demoSite.js";
@@ -50,7 +50,15 @@ export class Shell {
   constructor(private readonly options: ShellOptions) {
     this.page = { element: options.main, page: true };
     this.window = options.window ?? window;
-    this.customisations = options.customisations ?? storedCustomisations();
+    // A service that can't be shown plain is always dressed, whatever the browser remembers.
+    const stored = options.customisations ?? storedCustomisations();
+    this.customisations = {
+      of: service => (this.canShowPlain(service) ? stored.of(service) : { render: true }),
+      set: (service, customisation) => {
+        if (this.canShowPlain(service))
+          stored.set(service, customisation);
+      }
+    };
   }
 
   start(): Promise<void> {
@@ -143,6 +151,16 @@ export class Shell {
     this.window.history.replaceState(null, "", returnTo);
     this.signingIn = null;
     return this.load();
+  }
+
+  // Whether a service may be shown plain, with its module's rendering turned off.
+  canShowPlain(service: string): boolean {
+    return canShowPlain(this.options.config, service);
+  }
+
+  // Whether some service may be shown plain, so the services page has something to turn off.
+  get anyCanShowPlain(): boolean {
+    return Object.keys(this.options.config.services).some(service => this.canShowPlain(service));
   }
 
   // Whether the shell shows a service's results with its module's rendering, or generically.

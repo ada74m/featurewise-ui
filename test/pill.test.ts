@@ -9,14 +9,21 @@ describe("the pill", () => {
     definePill();
   });
 
-  function pill(openSettings = () => {}) {
+  // A pill given openSettings, or with no services page to open when it's null.
+  function pill(openSettings: (() => void) | null = () => {}) {
     const auth = devAuth([{ id: "ann", groups: ["editor"] }, { id: "bob" }]);
     const element = document.createElement("featurewise-pill") as Pill;
     document.body.append(element);
-    element.attach(auth, openSettings);
+    element.attach(auth, openSettings ?? undefined);
     const buttons = () => [...element.shadowRoot!.querySelectorAll("button")];
     return { auth, element, buttons };
   }
+
+  it("has a cog only when it's given a services page to open", () => {
+    expect(pill().buttons().map(b => b.textContent)).toContain("⚙");
+    document.body.replaceChildren();
+    expect(pill(null).buttons().map(b => b.textContent)).not.toContain("⚙");
+  });
 
   it("offers to sign in until someone is, then shows who", () => {
     const { auth, buttons } = pill();

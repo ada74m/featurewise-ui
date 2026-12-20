@@ -1,9 +1,10 @@
-import type { ShellConfig } from "./config.js";
+import { canShowPlain, type ShellConfig } from "./config.js";
 import type { Customisations } from "./customisation.js";
 
 // The shell's page listing the services it can reach, with each one's UI backend, which is most useful
 // outside production, to see which backends an environment points at. It also turns each module's
-// rendering on and off, to see the service as the generic shell shows it.
+// rendering on and off, to see the service as the generic shell shows it, unless the service may only be
+// shown dressed.
 export function renderServicesPage(element: HTMLElement, config: ShellConfig, base: string, customisations: Customisations): () => void {
   const document = element.ownerDocument;
   const page = document.createElement("section");
@@ -27,6 +28,10 @@ export function renderServicesPage(element: HTMLElement, config: ShellConfig, ba
     const row = body.insertRow();
     row.insertCell().textContent = id;
     row.insertCell().textContent = new URL(service.bff, base).href;
+    if (!canShowPlain(config, id)) {
+      row.insertCell().textContent = "Always";
+      continue;
+    }
     const toggle = document.createElement("input");
     toggle.type = "checkbox";
     toggle.name = `${id}-render`;

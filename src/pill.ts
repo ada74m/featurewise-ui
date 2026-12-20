@@ -2,7 +2,7 @@ import type { Auth } from "./auth.js";
 import { labelOf, type DemoConfig, type Persona } from "./config.js";
 
 // The shell's own controls: who's signed in, with a menu to switch user or log out, and a cog that
-// opens the services page. On a demo's pages, the menu offers that demo's personas; elsewhere, every
+// opens the services page, where it has something to show. On a demo's pages, the menu offers that demo's personas; elsewhere, every
 // persona, under its demo's title. It floats in the top right corner until dragged, and remembers where it was
 // put. Its styles live in its shadow root, so a module's styles don't reach it and its don't reach
 // modules; the shell's custom properties, such as --fw-accent, still do.
@@ -27,7 +27,8 @@ const styles = `
 
 export class Pill extends HTMLElement {
   private auth: Auth | null = null;
-  private openSettings: () => void = () => {};
+  // Opens the services page; without it, the pill has no cog.
+  private openSettings: (() => void) | undefined;
   private demos: DemoConfig[] = [];
   // The demo whose page is showing, the service's id, if the page is a service's.
   private demo: string | undefined;
@@ -38,7 +39,7 @@ export class Pill extends HTMLElement {
     this.root = this.attachShadow({ mode: "open" });
   }
 
-  attach(auth: Auth, openSettings: () => void, demos: DemoConfig[] = []): void {
+  attach(auth: Auth, openSettings: (() => void) | undefined, demos: DemoConfig[] = []): void {
     this.auth = auth;
     this.openSettings = openSettings;
     this.demos = demos;
@@ -89,11 +90,16 @@ export class Pill extends HTMLElement {
     else
       who.setAttribute("popovertarget", "menu");
 
-    const cog = document.createElement("button");
-    cog.textContent = "⚙";
-    cog.title = "Services";
-    cog.setAttribute("aria-label", "Services");
-    cog.addEventListener("click", () => this.openSettings());
+    const controls: HTMLElement[] = [who];
+    const openSettings = this.openSettings;
+    if (openSettings) {
+      const cog = document.createElement("button");
+      cog.textContent = "⚙";
+      cog.title = "Services";
+      cog.setAttribute("aria-label", "Services");
+      cog.addEventListener("click", () => openSettings());
+      controls.push(cog);
+    }
 
     const menu = document.createElement("div");
     menu.id = "menu";
@@ -138,7 +144,7 @@ export class Pill extends HTMLElement {
         this.placeMenu(menu);
     });
 
-    pill.append(grip, who, cog, menu);
+    pill.append(grip, ...controls, menu);
     this.root.replaceChildren(style, pill);
   }
 

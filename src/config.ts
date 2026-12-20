@@ -7,7 +7,13 @@ export interface ServiceConfig {
   module: string;
   // The URL of the service's UI backend, which invokes features at {bff}/{feature}.
   bff: string;
+  // False to show the service only as its module renders it: no View switch, no ?view=, and nothing to
+  // turn off on the services page. A service can be shown plain unless this says otherwise.
+  plain?: boolean;
 }
+
+// Whether a service may be shown plain, with its module's rendering turned off.
+export const canShowPlain = (config: ShellConfig, service: string): boolean => config.services[service]?.plain !== false;
 
 // Someone a visitor can be. Where there's no real sign-in, as on the local host, the shell makes an
 // unsigned token for them; where the sign-in has personas, as the demos' does, the shell names one in

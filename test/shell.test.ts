@@ -330,6 +330,32 @@ describe("the shell", () => {
     localStorage.clear();
   });
 
+  it("always dresses a service that can't be shown plain, whatever the browser or ?view= says", async () => {
+    localStorage.clear();
+    const customisations = storedCustomisations();
+    customisations.set("sample", { render: false });
+    const dressedOnly = { ...config, services: { sample: { ...config.services.sample!, plain: false } } };
+    const { fetch } = fetcher({ body: thingsResult }, { body: thingsResult });
+    const custom = module(element => {
+      element.textContent = "handled";
+      return () => {};
+    });
+    history.replaceState(null, "", "/sample/things?view=plain");
+
+    const theShell = shell(custom, fetch, { config: dressedOnly, customisations });
+    await theShell.start();
+
+    expect(location.pathname + location.search).toBe("/sample/things");
+    expect(main.textContent).toBe("handled");
+    expect(theShell.canShowPlain("sample")).toBe(false);
+    expect(theShell.anyCanShowPlain).toBe(false);
+
+    await theShell.openServices();
+    expect(main.querySelector("input[name=sample-render]")).toBeNull();
+    expect(main.querySelector("td:nth-child(3)")!.textContent).toBe("Always");
+    localStorage.clear();
+  });
+
   it("says so when ?view= names no view, and loads the page anyway", async () => {
     const { fetch } = fetcher({ body: thingsResult });
     history.replaceState(null, "", "/sample/things?view=fancy");
