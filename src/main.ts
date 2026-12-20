@@ -59,7 +59,7 @@ async function main(): Promise<void> {
     needsSignIn: () => pill?.openMenu(),
     onPlace: place => {
       const service = place.kind === "service" ? place.service : undefined;
-      const view = service === undefined ? undefined
+      const view = service === undefined || !shell.canShowPlain(service) ? undefined
         : { dressed: shell.rendersModule(service), choose: (dressed: boolean) => void shell.setRendering(service, dressed) };
       renderDemoPanel(panel, demos, auth, place, link => void shell.runAndReload(link, "Started again from the beginning."), view);
       if (demos.length)
@@ -67,7 +67,8 @@ async function main(): Promise<void> {
       pill?.showingService(place.kind === "service" ? place.service : undefined);
     }
   });
-  pill?.attach(auth, () => void shell.openServices(), demos);
+  // The cog opens the services page only where it has a module's rendering to turn off.
+  pill?.attach(auth, shell.anyCanShowPlain ? () => void shell.openServices() : undefined, demos);
   // What a user may do decides which links they're offered, so a new user sees the page afresh.
   auth.onChange(() => void shell.load());
   await shell.start();
