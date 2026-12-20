@@ -27,6 +27,15 @@ variable "title" {
   default     = null
 }
 
+variable "site" {
+  description = "The main site the demos belong to, such as { label = \"featurewise.dev\", url = \"https://featurewise.dev\" }: the bar across the top ends with a link to it. Without one, the bar has no such link."
+  type = object({
+    label = string
+    url   = string
+  })
+  default = null
+}
+
 variable "sign_in" {
   description = "The environment's identity provider, as OpenID Connect endpoints, and the shell's client there, which has no secret: the shell signs in by the authorization code flow with PKCE. The logout URL includes whatever the provider needs, such as Cognito's client_id and logout_uri."
   type = object({

@@ -15,6 +15,16 @@ describe("services.json", () => {
     expect(() => readConfig({ ...config, signIn: { authorizeUrl: "a", tokenUrl: "t", clientId: "c" } })).toThrow(/logoutUrl/);
   });
 
+  it("needs a label and a web address for the main site, if it names one", () => {
+    expect(() => readConfig({ ...config, site: { label: "featurewise.dev", url: "javascript:alert(1)" } })).toThrow(/site/);
+    expect(() => readConfig({ ...config, site: { url: "https://featurewise.dev" } })).toThrow(/site/);
+    expect(readConfig({ ...config, site: { label: "featurewise.dev", url: "https://featurewise.dev" } }).site!.label).toBe("featurewise.dev");
+  });
+
+  it("takes a null main site, as Terraform writes one it wasn't given, as none", () => {
+    expect(readConfig({ ...config, site: null }).site).toBeUndefined();
+  });
+
   it("needs a module and a backend for each service", () => {
     expect(() => readConfig({ default: "/", services: { sample: { module: "m" } } })).toThrow(/bff/);
   });

@@ -65,6 +65,9 @@ export interface ShellConfig {
   // What the site is called, where there are demos, such as "Featurewise demos": the bar across the top
   // says it, and leads home.
   title?: string;
+  // The main site the demos belong to, such as featurewise.dev: the bar ends with a link to it, so a visitor
+  // who came from there can go back.
+  site?: SiteLink | null;
   services: Record<string, ServiceConfig>;
   // Who a visitor can be: with no real sign-in, each is signed in with an unsigned token; with a sign-in
   // that has personas, by naming them in login_hint.
@@ -75,6 +78,13 @@ export interface ShellConfig {
   demos?: DemoConfig[];
   // Present where people sign in for real, as on AWS.
   signIn?: SignInConfig;
+}
+
+export interface SiteLink {
+  // What the link says, such as "featurewise.dev".
+  label: string;
+  // Where it goes: an http or https URL.
+  url: string;
 }
 
 // The shell's own pages live under this prefix, so no service id may start with it.
@@ -93,6 +103,11 @@ export function readConfig(json: unknown): ShellConfig {
     if (typeof service?.module !== "string" || typeof service.bff !== "string")
       throw new Error(`the service ${id} needs a module and a bff URL`);
   }
+  if (config.site === null)
+    delete config.site;
+  if (config.site !== undefined
+    && (typeof config.site?.label !== "string" || typeof config.site.url !== "string" || !/^https?:\/\//.test(config.site.url)))
+    throw new Error("site needs a label and an http or https url");
   if (config.personas !== undefined
     && (!Array.isArray(config.personas) || config.personas.some(persona => typeof persona?.id !== "string")))
     throw new Error("each persona needs an id");
