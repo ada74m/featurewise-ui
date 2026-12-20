@@ -213,6 +213,40 @@ describe("the shell", () => {
     expect(calls[0]!.headers["authorization"]).toBe("Bearer ann-token");
   });
 
+  it("follows a link on the page from inside an embedded element, when asked to", async () => {
+    const { fetch, calls } = fetcher({ body: thingsResult }, { body: { Picked: "t1" } }, { body: { Done: true } }, { body: thingsResult });
+    let pages = 0;
+    let panel: HTMLElement | null = null;
+    const embedding = module((element, response, host) => {
+      if (response.feature === "sample/Things") {
+        pages++;
+        if (pages === 1) {
+          panel = element.ownerDocument.createElement("div");
+          element.append(panel);
+          host.embed(panel, { $query: "sample/Picker" });
+        }
+        return () => {};
+      }
+      if (response.feature === "sample/Picker") {
+        host.follow({ $command: "sample/DeleteThing", Id: "t1" });
+        return () => {};
+      }
+      if (response.feature === "sample/DeleteThing") {
+        host.follow({ $query: "sample/Things" }, "page");
+        return () => {};
+      }
+      return null;
+    });
+
+    await shell(embedding, fetch).start();
+    for (let i = 0; i < 5; i++)
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(calls.map(call => call.url.split("?")[0]!.split("/").pop())).toEqual(["Things", "Picker", "DeleteThing", "Things"]);
+    expect(pages).toBe(2);
+    expect(main.contains(panel)).toBe(false);
+  });
+
   it("keeps links followed inside an embedded element there, and tells whoever embedded it", async () => {
     const { fetch } = fetcher({ body: thingsResult }, { body: { Picked: "t1" } });
     const heard: ShellResponse[] = [];

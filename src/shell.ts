@@ -253,7 +253,7 @@ export class Shell {
 
   private hostFor(frame: Frame): Host {
     return {
-      follow: link => void this.invokeIn(frame, link),
+      follow: (link, where = "here") => void this.invokeIn(where === "page" ? this.page : frame, link),
       toast: text => this.options.toaster.show(text),
       pathOf: link => this.pathOfLink(link),
       embed: (element, link, onResult) => {

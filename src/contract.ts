@@ -29,11 +29,16 @@ export interface ShellResponse {
   body: unknown;
 }
 
+// Where following a link shows its result: where the component following it is shown, or on the page.
+export type Where = "here" | "page";
+
 // What the shell lends a module's components. They never invoke anything themselves: they follow links,
 // and the shell invokes them.
 export interface Host {
-  // Invokes the link and shows its result where the component is shown.
-  follow(link: Link): void;
+  // Invokes the link and shows its result where the component is shown, or, with "page", on the page
+  // itself, whose URL follows it, even from inside an embedded element. A command embedded in a panel
+  // follows the link it returns on the page, so every panel shows the state it left.
+  follow(link: Link, where?: Where): void;
   toast(message: string): void;
   // Shows the result of following link inside element. Links followed in there stay in there, and
   // onResult hears each result, as a picker's opener hears what was picked.
