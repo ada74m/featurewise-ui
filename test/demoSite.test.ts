@@ -31,6 +31,14 @@ describe("the demos' site", () => {
     expect(element.querySelector(".fw-bar-title img")!.getAttribute("src")).toBe("/logo.svg");
   });
 
+  it("ends the bar with a link to the main site, where there is one", () => {
+    renderDemoBar(element, { ...config, site: { label: "featurewise.dev", url: "https://featurewise.dev" } }, { kind: "default" });
+
+    const site = element.lastElementChild!;
+    expect(site.className).toBe("fw-bar-site");
+    expect([site.textContent, site.getAttribute("href")]).toEqual(["featurewise.dev", "https://featurewise.dev"]);
+  });
+
   it("marks home in the bar on the home page", () => {
     renderDemoBar(element, config, { kind: "default" });
     expect(links()[0]![2]).toBe("page");
