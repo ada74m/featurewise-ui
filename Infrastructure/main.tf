@@ -25,8 +25,9 @@ locals {
     txt   = "text/plain; charset=utf-8"
   }
 
-  # Type declarations are for other TypeScript, not the browser.
-  files = [for file in fileset(local.dist, "**") : file if !endswith(file, ".d.ts")]
+  # Type declarations are for other TypeScript, not the browser. An environment's own logo replaces the
+  # shell's.
+  files = [for file in fileset(local.dist, "**") : file if !endswith(file, ".d.ts") && !(var.logo != null && file == "logo.svg")]
 
   config = {
     default = var.default_address
@@ -68,6 +69,18 @@ resource "aws_s3_object" "files" {
   source        = "${local.dist}/${each.value}"
   etag          = filemd5("${local.dist}/${each.value}")
   content_type  = lookup(local.content_types, reverse(split(".", each.value))[0], "application/octet-stream")
+  cache_control = "no-cache"
+}
+
+# The environment's own logo, where it has one, in the shell's place: the bar and the browser tab show it.
+resource "aws_s3_object" "logo" {
+  count = var.logo == null ? 0 : 1
+
+  bucket        = aws_s3_bucket.shell.id
+  key           = "logo.svg"
+  source        = var.logo
+  etag          = filemd5(var.logo)
+  content_type  = "image/svg+xml"
   cache_control = "no-cache"
 }
 
